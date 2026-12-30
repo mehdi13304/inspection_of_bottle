@@ -2,9 +2,9 @@
 
 Application d'inspection visuelle : l'utilisateur dépose la photo d'une bouteille (même type de prise de vue que la catégorie `bottle` du jeu MVTec AD) et obtient en retour :
 
-- le **pourcentage de défaut**, s'il y en a un ;
-- le **type de défaut** ;
-- le **masque du défaut**, superposé à l'image.
+- le **statut** (`not_defective` / `defective`) et un **score d'anomalie** normalisé entre `0` et `1` ;
+- le **type de défaut** (`broken_large`, `broken_small`, `contamination` ou `good`) ;
+- le **masque du défaut** et sa **superposition** sur l'image.
 
 Projet réalisé en trinôme. Il reprend la démarche du projet fil rouge `sentiment-app` (cadrage, environnement, dépôt Git, tests), appliquée à un cas de vision par ordinateur.
 
@@ -12,36 +12,37 @@ Projet réalisé en trinôme. Il reprend la démarche du projet fil rouge `senti
 
 | Étape | Contenu | Statut |
 | --- | --- | --- |
-| TP1 | Environnement Python 3.11, structure du dépôt, fiches de cadrage, dépôt GitHub | en cours (fiches à rédiger) |
-| Suite | Modèle de détection, API, interface | à venir |
+| TP1 | Environnement Python 3.11, structure du dépôt, fiches de cadrage, dépôt GitHub | terminé |
+| Suite | Modèles de détection (PatchCore + classifieur, YOLO), API FastAPI (`api/`), interface Streamlit (`ui/`) | implémenté |
 
-## Architecture visée
+## Architecture
 
 ```text
-photo de bouteille --> interface Streamlit --> API FastAPI --> modèle de détection
-                                                                  |
-        % de défaut + type + masque superposé  <------------------+
+photo de bouteille --> interface Streamlit (ui/app.py) --> API FastAPI (api/main.py) --> backend (PatchCore ou YOLO)
+                                                                                              |
+        statut + score [0, 1] + type + masque superposé  <------------------------------------+
 ```
 
-L'interface ne charge jamais le modèle : elle passe par l'API, qui est le seul point d'accès au modèle.
+L'interface ne charge jamais le modèle : elle passe par l'API, qui est le seul point d'accès aux modèles.
 
-### Architecture de l'interface Streamlit (Membre C : AMMAL MEHDI)
+### Backends de détection (`api/predictor.py`)
 
-L'interface Streamlit (`ui/app.py`) assure l'interaction avec l'utilisateur et la communication avec l'API FastAPI.
+- **PatchCore (`patchcore`, défaut)** : extraction de patches ResNet50 (`src/patchcore_backend.py`), calcul de distance à la banque mémoire (`models/patchcore_bottle/`), normalisation sigmoïde du score d'anomalie dans `[0, 1]` centrée sur `image_threshold`, puis classification du type de défaut (`cnn/defect_classifier.py`, avec repli sur `cnn/predict.py`).
+- **YOLO (`yolo`)** : détection/segmentation via `src/yolo_backend.py` (poids sous `industrie/runs/`), retournant également un `anomaly_score` dans `[0, 1]`.
 
-Fonctionnement :
+### Interface Streamlit (Membre C : AMMAL MEHDI)
 
-1. Affichage du titre du projet et de l'état de connexion à l'API.
-2. Importation d'une seule image de bouteille.
-3. Vérification si l'image a déjà été analysée afin d'éviter les doublons.
-4. Envoi de l'image originale à l'API pour analyse.
-5. Récupération des résultats retournés par l'API.
-6. Affichage du résultat :
+L'interface Streamlit (`ui/app.py`) assure l'interaction avec l'utilisateur et la communication avec l'API FastAPI :
+
+1. Affichage du titre du projet, sélection du backend (`patchcore` ou `yolo`) et état de connexion à l'API (`/health`).
+2. Importation d'une image de bouteille.
+3. Vérification si l'image a déjà été analysée pour le backend sélectionné afin d'éviter les doublons.
+4. Envoi de l'image originale à l'API (`/predict`) pour analyse.
+5. Récupération et affichage des résultats :
    - État de la bouteille : normale ou défectueuse.
-   - Pourcentage de défaut.
+   - Score d'anomalie (entre `0` et `1`).
    - Type de défaut.
-   - Image originale et masque du défaut côte à côte.
-   - Image avec le masque superposé.
+   - Image avec overlay et masque du défaut côte à côte.
 
 **Architecture de communication :**
 
@@ -53,17 +54,17 @@ Interface Streamlit (ui/app.py)
     |
     | Image originale
     v
-API FastAPI (app/)
+API FastAPI (api/main.py)
     |
     | Prétraitement de l'image
     v
-Modèle IA
+Modèle IA (PatchCore / YOLO)
     |
     | Prédiction et masque
     v
-API FastAPI
+API FastAPI (api/predictor.py)
     |
-    | Résultats JSON
+    | Résultats JSON (status, anomaly_score in [0, 1], defect_type, mask, image)
     v
 Interface Streamlit
     |
@@ -81,29 +82,38 @@ python scripts/check_setup.py    # diagnostic : versions, dossiers, Git, fiches
 python -m pytest -q
 ```
 
-Tant que les fiches de cadrage ne sont pas remplies et que le dépôt Git n'est pas initialisé, le diagnostic signale des erreurs et des avertissements : c'est attendu.
+Lancer l'API et l'interface en local :
+
+```powershell
+uvicorn api.main:app --reload
+streamlit run ui/app.py
+```
 
 ## Structure
 
 ```text
-bottle-inspection/
+bottle_inspection/
 ├── README.md
 ├── requirements.txt      # dépendances du projet
-├── .gitignore, .env.example, pytest.ini, Makefile
+├── requirements.lock
+├── .gitignore, .env.example
 ├── .github/              # intégration continue
+├── api/                  # API FastAPI (main.py, predictor.py, schemas.py, image_utils.py)
+├── src/                  # backends PatchCore & YOLO, prétraitement, visualisation
+├── cnn/                  # classifieur de types de défauts et modèle CNN
+├── industrie/            # scripts et poids d'entraînement YOLO
+├── ui/                   # interface Streamlit (app.py)
 ├── data/                 # images (jamais dans Git)
-├── models/               # modèles entraînés (jamais dans Git)
-├── app/                  # API FastAPI (à venir)
-├── ui/                   # interface Streamlit (à venir)
-├── tests/                # pytest
+├── models/               # modèles entraînés (patchcore_bottle/)
+├── tests/                # suite de tests pytest
 ├── scripts/              # setup, diagnostic, création de fiche
-└── docs/cadrage/         # fiches de cadrage (cas1 à cas3)
+└── docs/cadrage/         # fiches de cadrage
 ```
 
-## Points de cadrage à trancher
+## Choix techniques retenus
 
-- **Pourcentage de défaut** : surface du masque rapportée à la bouteille, ou score d'anomalie normalisé.
-- **Type de défaut** : un modèle de détection non supervisé donne un score et un masque, pas une classe ; la méthode de classification reste à choisir
+- **Score d'anomalie** : normalisé entre `0` et `1` dans `api/predictor.py` (sigmoïde centrée sur `image_threshold` pour PatchCore ; confiance maximale dans `[0, 1]` pour YOLO).
+- **Type de défaut** : classification supervisée sur les caractéristiques extraites (`cnn/defect_classifier.py`, ou repli CNN `cnn/predict.py`) pour PatchCore, et classe directe pour YOLO.
 
 ## Membres du trinôme
 
