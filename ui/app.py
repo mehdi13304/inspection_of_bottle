@@ -19,11 +19,14 @@ st.set_page_config(
 
 
 # Initialisation de la session
-if "last_analyzed_image" not in st.session_state:
-    st.session_state.last_analyzed_image = None
+if "last_analyzed_key" not in st.session_state:
+    st.session_state.last_analyzed_key = None
 
 if "result" not in st.session_state:
     st.session_state.result = None
+
+if "api_models" not in st.session_state:
+    st.session_state.api_models = {}
 
 
 # Fonction de décodage Base64
@@ -77,6 +80,7 @@ try:
 
     if response.status_code == 200:
         st.success("API disponible.")
+        st.session_state.api_models = response.json().get("models", {})
     else:
         st.error("API non disponible.")
 
@@ -84,6 +88,31 @@ except requests.exceptions.RequestException:
     st.error(
         "API non disponible — En attente du démarrage du serveur."
     )
+
+
+# Choix du modèle
+MODEL_OPTIONS = {
+    "PatchCore + Classifieur de défauts": "patchcore",
+    "YOLO (détection produit + segmentation défaut)": "yolo",
+}
+selected_label = st.radio(
+    "Modèle d'inspection",
+    options=list(MODEL_OPTIONS.keys()),
+    horizontal=True,
+)
+selected_model = MODEL_OPTIONS[selected_label]
+
+if selected_model == "yolo" and st.session_state.api_models:
+    yolo_info = st.session_state.api_models.get("yolo", {})
+    if yolo_info and not yolo_info.get("available", False):
+        details = []
+        if not yolo_info.get("ultralytics_installed", True):
+            details.append("paquet `ultralytics` non installé")
+        if not yolo_info.get("defect_weights_exists", True):
+            details.append("poids `industrie/runs/defect_seg/weights/best.pt` absents")
+        if not yolo_info.get("product_weights_exists", True) and not yolo_info.get("direct") and not yolo_info.get("opencv_fallback"):
+            details.append("poids `industrie/runs/product_det/weights/best.pt` absents")
+        st.warning("Modèle YOLO non prêt : " + ", ".join(details))
 
 
 # Importation d'une image
@@ -116,10 +145,12 @@ if image is not None:
             use_column_width=True
         )
 
-    # Vérification si l'image a déjà été analysée
-    if image_hash == st.session_state.last_analyzed_image:
+    analysis_key = (image_hash, selected_model)
 
-        st.warning("Cette image a déjà été analysée.")
+    # Vérification si l'image a déjà été analysée avec ce modèle
+    if analysis_key == st.session_state.last_analyzed_key:
+
+        st.warning("Cette image a déjà été analysée avec ce modèle.")
 
     else:
 
@@ -138,6 +169,7 @@ if image is not None:
 
                     response = requests.post(
                         f"{API_URL}/predict",
+                        params={"model": selected_model},
                         files=files,
                         timeout=120
                     )
@@ -147,7 +179,7 @@ if image is not None:
                     result = response.json()
 
                     st.session_state.result = result
-                    st.session_state.last_analyzed_image = image_hash
+                    st.session_state.last_analyzed_key = analysis_key
 
                     st.success("Analyse terminée avec succès !")
 

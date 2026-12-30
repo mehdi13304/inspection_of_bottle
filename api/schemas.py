@@ -5,6 +5,8 @@ from pydantic import BaseModel
 
 BottleStatus = Literal["defective", "not_defective"]
 
+ModelType = Literal["patchcore", "yolo"]
+
 DefectType = Literal[
     "broken_large",
     "broken_small",

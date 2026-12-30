@@ -19,3 +19,4 @@ torchvision==0.29.1
 pillow==10.4.0
 opencv-python==5.1.0
 matplotlib==3.11.2
+ultralytics>=8.3.0

@@ -1,0 +1,224 @@
+{
+  "defect_seg": {
+    "train": {
+      "good": 404,
+      "defect_real": 35,
+      "defect_synth": 660,
+      "total": 1099
+    },
+    "val": {
+      "good": 25,
+      "defect_real": 12,
+      "defect_synth": 0,
+      "total": 37
+    },
+    "test": {
+      "good": 20,
+      "defect_real": 16,
+      "defect_synth": 0,
+      "total": 36
+    }
+  },
+  "product_det": {
+    "train": 600,
+    "val": 120
+  },
+  "test_manifest": [
+    {
+      "file": "real_good_0000.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\000.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0001.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\001.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0002.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\002.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0003.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\003.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0004.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\004.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0005.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\005.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0006.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\006.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0007.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\007.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0008.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\008.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0009.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\009.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0010.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\010.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0011.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\011.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0012.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\012.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0013.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\013.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0014.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\014.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0015.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\015.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0016.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\016.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0017.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\017.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0018.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\018.png",
+      "label": "good"
+    },
+    {
+      "file": "real_good_0019.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\good\\019.png",
+      "label": "good"
+    },
+    {
+      "file": "real_broken_large_0000.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\broken_large\\016.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\broken_large\\016_mask.png",
+      "label": "broken_large"
+    },
+    {
+      "file": "real_broken_large_0001.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\broken_large\\007.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\broken_large\\007_mask.png",
+      "label": "broken_large"
+    },
+    {
+      "file": "real_broken_large_0002.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\broken_large\\008.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\broken_large\\008_mask.png",
+      "label": "broken_large"
+    },
+    {
+      "file": "real_broken_large_0003.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\broken_large\\000.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\broken_large\\000_mask.png",
+      "label": "broken_large"
+    },
+    {
+      "file": "real_broken_large_0004.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\broken_large\\003.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\broken_large\\003_mask.png",
+      "label": "broken_large"
+    },
+    {
+      "file": "real_broken_small_0005.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\broken_small\\014.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\broken_small\\014_mask.png",
+      "label": "broken_small"
+    },
+    {
+      "file": "real_broken_small_0006.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\broken_small\\007.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\broken_small\\007_mask.png",
+      "label": "broken_small"
+    },
+    {
+      "file": "real_broken_small_0007.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\broken_small\\013.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\broken_small\\013_mask.png",
+      "label": "broken_small"
+    },
+    {
+      "file": "real_broken_small_0008.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\broken_small\\021.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\broken_small\\021_mask.png",
+      "label": "broken_small"
+    },
+    {
+      "file": "real_broken_small_0009.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\broken_small\\006.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\broken_small\\006_mask.png",
+      "label": "broken_small"
+    },
+    {
+      "file": "real_broken_small_0010.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\broken_small\\017.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\broken_small\\017_mask.png",
+      "label": "broken_small"
+    },
+    {
+      "file": "real_contamination_0011.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\contamination\\014.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\contamination\\014_mask.png",
+      "label": "contamination"
+    },
+    {
+      "file": "real_contamination_0012.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\contamination\\001.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\contamination\\001_mask.png",
+      "label": "contamination"
+    },
+    {
+      "file": "real_contamination_0013.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\contamination\\008.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\contamination\\008_mask.png",
+      "label": "contamination"
+    },
+    {
+      "file": "real_contamination_0014.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\contamination\\020.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\contamination\\020_mask.png",
+      "label": "contamination"
+    },
+    {
+      "file": "real_contamination_0015.png",
+      "source": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\test\\contamination\\011.png",
+      "mask": "C:\\Users\\hp\\Desktop\\industrie\\bottle\\ground_truth\\contamination\\011_mask.png",
+      "label": "contamination"
+    }
+  ]
+}

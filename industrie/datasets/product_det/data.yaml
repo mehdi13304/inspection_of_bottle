@@ -1,0 +1,6 @@
+path: C:/Users/hp/Desktop/bottle_inspection/industrie/datasets/product_det
+train: images/train
+val: images/val
+nc: 1
+names:
+  0: bottle

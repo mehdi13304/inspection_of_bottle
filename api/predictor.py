@@ -12,11 +12,13 @@ from cnn.defect_classifier import (
 )
 from cnn.predict import DEFAULT_CHECKPOINT_PATH, load_model, predict_mask
 from src.patchcore_backend import run_pipeline_with_features
+from src.yolo_backend import get_yolo_status, run_yolo_pipeline
 
 
 directory = "models/patchcore_bottle"
 cnn_checkpoint_path = os.getenv("CNN_MODEL_PATH", str(DEFAULT_CHECKPOINT_PATH))
 defect_classifier_path = os.getenv("DEFECT_CLASSIFIER_PATH", str(DEFAULT_CLASSIFIER_PATH))
+default_backend = os.getenv("DETECTOR_BACKEND", "patchcore").strip().lower()
 
 _cnn_bundle = None
 _defect_classifier_bundle = None
@@ -36,8 +38,24 @@ def _get_defect_classifier_bundle():
     return _defect_classifier_bundle
 
 
-def predict(image_bytes):
+def get_available_models() -> dict[str, dict[str, object]]:
+    """Retourne l'état de disponibilité des backends PatchCore et YOLO."""
+    patchcore_dir = Path(os.getenv("MODEL_PATH", directory))
+    patchcore_ready = (patchcore_dir / "config.json").is_file() and (
+        patchcore_dir / "memory_bank.pt"
+    ).is_file()
+    return {
+        "patchcore": {
+            "available": patchcore_ready,
+            "model_dir": str(patchcore_dir),
+            "defect_classifier_available": Path(defect_classifier_path).is_file(),
+            "cnn_fallback_available": Path(cnn_checkpoint_path).is_file(),
+        },
+        "yolo": get_yolo_status(),
+    }
 
+
+def _predict_patchcore(image_bytes: bytes) -> dict:
     (
         image_label,
         image_score,
@@ -72,12 +90,36 @@ def predict(image_bytes):
         status = "not_defective"
         defect_type = "good"
 
-    result = {
+    return {
         "status": status,
         "anomaly_score": float(image_score),
         "defect_type": defect_type,
         "mask": encode_image(mask_image),
-        "image": encode_image(overlay_image)
+        "image": encode_image(overlay_image),
     }
 
-    return result
+
+def _predict_yolo(image_bytes: bytes) -> dict:
+    image_label, image_score, defect_type, mask_image, overlay_image = run_yolo_pipeline(
+        image_bytes
+    )
+    status = "defective" if image_label == 1 else "not_defective"
+
+    return {
+        "status": status,
+        "anomaly_score": float(image_score),
+        "defect_type": defect_type,
+        "mask": encode_image(mask_image),
+        "image": encode_image(overlay_image),
+    }
+
+
+def predict(image_bytes: bytes, model: str | None = None) -> dict:
+    backend = (model or default_backend).strip().lower()
+    if backend == "patchcore":
+        return _predict_patchcore(image_bytes)
+    if backend == "yolo":
+        return _predict_yolo(image_bytes)
+    raise ValueError(
+        f"Modèle non pris en charge : '{backend}'. Valeurs attendues : 'patchcore' ou 'yolo'."
+    )
