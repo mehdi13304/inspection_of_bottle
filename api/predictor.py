@@ -1,4 +1,5 @@
 
+import math
 import os
 from pathlib import Path
 
@@ -55,6 +56,17 @@ def get_available_models() -> dict[str, dict[str, object]]:
     }
 
 
+def _normalize_patchcore_score(raw_score: float, threshold: float) -> float:
+    """Normalise le score brut PatchCore (distance L2 >= 0) dans [0, 1].
+
+    Utilise une sigmoïde centrée sur le seuil image (score = 0.5 au seuil),
+    de sorte que < 0.5 correspond à normal et >= 0.5 à défectueux.
+    """
+    scale = max(abs(threshold) * 0.25, 1e-6)
+    z = max(-60.0, min(60.0, (raw_score - threshold) / scale))
+    return 1.0 / (1.0 + math.exp(-z))
+
+
 def _predict_patchcore(image_bytes: bytes) -> dict:
     (
         image_label,
@@ -90,9 +102,13 @@ def _predict_patchcore(image_bytes: bytes) -> dict:
         status = "not_defective"
         defect_type = "good"
 
+    normalized_score = _normalize_patchcore_score(
+        float(image_score), float(config["image_threshold"])
+    )
+
     return {
         "status": status,
-        "anomaly_score": float(image_score),
+        "anomaly_score": normalized_score,
         "defect_type": defect_type,
         "mask": encode_image(mask_image),
         "image": encode_image(overlay_image),
